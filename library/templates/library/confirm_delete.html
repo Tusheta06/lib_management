@@ -1,0 +1,23 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Confirm Delete — LibCentral{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card" style="text-align: center;">
+    <div style="font-size: 3rem; margin-bottom: 0.5rem;">⚠️</div>
+    <h2>Confirm Deletion</h2>
+    <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem 0;">
+      Are you sure you want to permanently delete <strong>"{{ object.title }}"</strong>? This operation cannot be undone.
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a href="{% url 'book_detail' object.pk %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

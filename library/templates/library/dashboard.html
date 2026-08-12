@@ -1,0 +1,140 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Admin Dashboard — LibCentral{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Admin Control Dashboard</h1>
+    <p class="page-subtitle">Real-time stats, borrowing activity, and library management</p>
+  </div>
+  <div style="display: flex; gap: 0.75rem;">
+    <a href="{% url 'book_create' %}" class="btn btn-primary">+ Add New Book</a>
+    <a href="{% url 'issue_book' %}" class="btn btn-accent">Issue Book</a>
+  </div>
+</div>
+
+<!-- Dashboard Metric Cards -->
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="metric-icon icon-purple">📚</div>
+    <div class="metric-data">
+      <div class="value">{{ total_books }}</div>
+      <div class="label">Total Book Titles</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon icon-green">✅</div>
+    <div class="metric-data">
+      <div class="value">{{ available_copies }}</div>
+      <div class="label">Copies Available</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon icon-blue">📖</div>
+    <div class="metric-data">
+      <div class="value">{{ issued_books }}</div>
+      <div class="label">Active Loans</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon icon-red">⚠️</div>
+    <div class="metric-data">
+      <div class="value">{{ overdue_books }}</div>
+      <div class="label">Overdue Loans</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon icon-yellow">🔄</div>
+    <div class="metric-data">
+      <div class="value">{{ returned_books }}</div>
+      <div class="label">Total Returned</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon icon-cyan">👥</div>
+    <div class="metric-data">
+      <div class="value">{{ registered_users }}</div>
+      <div class="label">Registered Members</div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Transactions & Category Breakdown -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;" class="dashboard-columns">
+  <!-- Recent Borrowing Activity -->
+  <div class="card" style="margin-bottom: 0;">
+    <div class="card-title">
+      <h3>Recent Library Transactions</h3>
+      <a href="{% url 'history' %}" class="btn btn-sm btn-outline">View Full History</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Book Title</th>
+            <th>Issued Date</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in recent_activity %}
+            <tr>
+              <td><strong>{{ record.user.username }}</strong></td>
+              <td>{{ record.book.title|truncatechars:28 }}</td>
+              <td>{{ record.issued_date|date:"b d, Y" }}</td>
+              <td>{{ record.due_date|date:"b d, Y" }}</td>
+              <td>
+                {% if record.status == 'RETURNED' %}
+                  <span class="badge badge-returned">Returned</span>
+                {% elif record.is_overdue %}
+                  <span class="badge badge-overdue">Overdue ({{ record.days_overdue }}d)</span>
+                {% else %}
+                  <span class="badge badge-borrowed">Active Loan</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if record.returned_date is None %}
+                  <a href="{% url 'return_book' record.pk %}" class="btn btn-sm btn-primary">Return</a>
+                {% else %}
+                  <span style="color: var(--text-muted); font-size: 0.85rem;">Done</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No recent borrowing activity recorded.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Category Breakdown Card -->
+  <div class="card" style="margin-bottom: 0;">
+    <div class="card-title">
+      <h3>Books by Category</h3>
+    </div>
+    <ul style="list-style: none;">
+      {% for stat in category_stats %}
+        <li style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #f1f5f9;">
+          <span style="font-weight: 500;">{{ stat.category }}</span>
+          <span class="badge badge-borrowed" style="font-size: 0.85rem;">{{ stat.total }} titles</span>
+        </li>
+      {% empty %}
+        <li style="color: var(--text-muted); text-align: center; padding: 1rem;">No books cataloged.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

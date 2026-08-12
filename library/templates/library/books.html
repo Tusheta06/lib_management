@@ -1,0 +1,113 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Book Catalog — LibCentral{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Library Book Catalog</h1>
+    <p class="page-subtitle">Search, filter, and discover available titles</p>
+  </div>
+  {% if user.is_staff %}
+    <a href="{% url 'book_create' %}" class="btn btn-primary">+ Add New Book</a>
+  {% endif %}
+</div>
+
+<!-- Search & Filter Form -->
+<form method="get" action="{% url 'book_list' %}" class="filter-bar">
+  <div class="search-input-group">
+    <span class="search-icon">🔍</span>
+    <input type="text" name="q" value="{{ query }}" placeholder="Search title, author, ISBN, category...">
+  </div>
+
+  <select name="category" class="filter-select filter-auto-submit">
+    <option value="">All Categories</option>
+    {% for val, label in categories %}
+      <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="availability" class="filter-select filter-auto-submit">
+    <option value="">All Availability</option>
+    <option value="available" {% if selected_availability == 'available' %}selected{% endif %}>Available Now</option>
+    <option value="unavailable" {% if selected_availability == 'unavailable' %}selected{% endif %}>Out of Stock</option>
+  </select>
+
+  <button type="submit" class="btn btn-secondary">Search</button>
+  {% if query or selected_category or selected_availability %}
+    <a href="{% url 'book_list' %}" class="btn btn-outline">Clear Filters</a>
+  {% endif %}
+</form>
+
+<!-- Book Cards Grid -->
+<div class="book-grid">
+  {% for book in books %}
+    <div class="book-card">
+      <div class="book-cover">
+        {% if book.cover_image_url %}
+          <img src="{{ book.cover_image_url }}" alt="{{ book.title }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="book-cover-placeholder" style="display:none;">📖</div>
+        {% else %}
+          <div class="book-cover-placeholder">📖</div>
+        {% endif %}
+      </div>
+      <div class="book-card-body">
+        <span class="book-category-pill">{{ book.category }}</span>
+        <h3 class="book-title">{{ book.title }}</h3>
+        <p class="book-author">by {{ book.author }}</p>
+
+        <div style="font-size: 0.825rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          <div>ISBN: {{ book.isbn|default:"N/A" }}</div>
+          <div>Shelf: <strong>{{ book.shelf_location|default:"General" }}</strong></div>
+        </div>
+
+        <div class="book-meta-footer">
+          {% if book.is_available %}
+            <span class="badge badge-available">Available ({{ book.available_copies }}/{{ book.total_copies }})</span>
+          {% else %}
+            <span class="badge badge-unavailable">Out of Stock</span>
+          {% endif %}
+          
+          <div style="display: flex; gap: 0.3rem;">
+            <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-outline">View</a>
+            {% if user.is_staff %}
+              <a href="{% url 'book_update' book.pk %}" class="btn btn-sm btn-secondary">Edit</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div style="grid-column: 1/-1; background: #fff; padding: 3rem; text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+      <h3 style="color: var(--text-muted); margin-bottom: 0.5rem;">No books found</h3>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">Try relaxing your search term or category filters.</p>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination Controls -->
+{% if page_obj.has_other_pages %}
+  <div class="pagination-wrapper">
+    <div style="font-size: 0.9rem; color: var(--text-muted);">
+      Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </div>
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&category={{ selected_category }}&availability={{ selected_availability }}">&laquo; Prev</a></li>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+          <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+          <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ query }}&category={{ selected_category }}&availability={{ selected_availability }}">{{ num }}</a></li>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&category={{ selected_category }}&availability={{ selected_availability }}">Next &raquo;</a></li>
+      {% endif %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Overdue Books — LibCentral{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">⚠️ Overdue Book Loans</h1>
+    <p class="page-subtitle">Books past their due date that have not been returned</p>
+  </div>
+</div>
+
+{% if records %}
+  <div class="alert alert-error" style="margin-bottom: 1.5rem;">
+    <strong>{{ records.count }} overdue loan{{ records.count|pluralize }}</strong> detected. Please follow up with borrowers.
+  </div>
+{% endif %}
+
+<div class="table-responsive">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Book Title</th>
+        <th>Borrowed By</th>
+        <th>Issued Date</th>
+        <th>Due Date</th>
+        <th>Days Overdue</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+        <tr style="background: #fff5f5;">
+          <td><a href="{% url 'book_detail' record.book.pk %}"><strong>{{ record.book.title }}</strong></a></td>
+          <td><a href="{% url 'user_detail' record.user.pk %}">{{ record.user.username }}</a></td>
+          <td>{{ record.issued_date|date:"b d, Y" }}</td>
+          <td><strong style="color: var(--danger);">{{ record.due_date|date:"b d, Y" }}</strong></td>
+          <td>
+            <span class="badge badge-overdue">{{ record.days_overdue }} days overdue</span>
+          </td>
+          <td>
+            <a href="{% url 'return_book' record.pk %}" class="btn btn-sm btn-primary">Process Return</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--success); padding: 2rem; font-weight: 600;">
+            ✅ Great news! No overdue books at this time.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

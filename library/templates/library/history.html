@@ -1,0 +1,83 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Full Borrowing History — LibCentral{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Complete Borrowing History</h1>
+    <p class="page-subtitle">All transactions across all library members</p>
+  </div>
+</div>
+
+<!-- Filter Form -->
+<form method="get" class="filter-bar">
+  <div class="search-input-group" style="max-width: 280px;">
+    <span class="search-icon">👤</span>
+    <input type="text" name="user" value="{{ user_q }}" placeholder="Filter by username...">
+  </div>
+  <select name="status" class="filter-select filter-auto-submit">
+    <option value="">All Statuses</option>
+    <option value="BORROWED" {% if status_q == 'BORROWED' %}selected{% endif %}>Borrowed</option>
+    <option value="RETURNED" {% if status_q == 'RETURNED' %}selected{% endif %}>Returned</option>
+    <option value="OVERDUE" {% if status_q == 'OVERDUE' %}selected{% endif %}>Overdue</option>
+  </select>
+  <button type="submit" class="btn btn-secondary">Filter</button>
+  {% if user_q or status_q %}
+    <a href="{% url 'history' %}" class="btn btn-outline">Clear</a>
+  {% endif %}
+</form>
+
+<div class="table-responsive">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Member</th>
+        <th>Book Title</th>
+        <th>Issued</th>
+        <th>Due Date</th>
+        <th>Returned</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+        <tr>
+          <td><a href="{% url 'user_detail' record.user.pk %}">{{ record.user.username }}</a></td>
+          <td><a href="{% url 'book_detail' record.book.pk %}">{{ record.book.title|truncatechars:35 }}</a></td>
+          <td>{{ record.issued_date|date:"b d, Y" }}</td>
+          <td>{{ record.due_date|date:"b d, Y" }}</td>
+          <td>{{ record.returned_date|date:"b d, Y"|default:"—" }}</td>
+          <td>
+            {% if record.status == 'RETURNED' %}
+              <span class="badge badge-returned">Returned</span>
+            {% elif record.is_overdue %}
+              <span class="badge badge-overdue">Overdue</span>
+            {% else %}
+              <span class="badge badge-borrowed">Active</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No transaction records found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+  <div class="pagination-wrapper">
+    <div style="font-size: 0.9rem; color: var(--text-muted);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&user={{ user_q }}&status={{ status_q }}">&laquo; Prev</a></li>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&user={{ user_q }}&status={{ status_q }}">Next &raquo;</a></li>
+      {% endif %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'library/base.html' %}
+
+{% block title %}My Profile — LibCentral{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">My Member Profile</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+  <!-- Profile Details Card -->
+  <div class="card">
+    <div class="card-title"><h3>Account Information</h3></div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Username</div>
+        <div style="font-weight: 600;">{{ user.username }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Full Name</div>
+        <div style="font-weight: 600;">{{ user.get_full_name|default:"Not set" }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Email Address</div>
+        <div style="font-weight: 600;">{{ user.email|default:"Not set" }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Student ID</div>
+        <div style="font-weight: 600;">{{ profile.student_id|default:"N/A" }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Department</div>
+        <div style="font-weight: 600;">{{ profile.department|default:"N/A" }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Phone</div>
+        <div style="font-weight: 600;">{{ profile.phone|default:"N/A" }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Member Since</div>
+        <div style="font-weight: 600;">{{ profile.joined_date|date:"F d, Y" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Card -->
+  <div class="card">
+    <div class="card-title"><h3>My Library Stats</h3></div>
+
+    <div class="metrics-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="metric-card">
+        <div class="metric-icon icon-purple">📚</div>
+        <div class="metric-data">
+          <div class="value">{{ total_borrowed }}</div>
+          <div class="label">Total Borrowed</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon icon-blue">📖</div>
+        <div class="metric-data">
+          <div class="value">{{ currently_borrowed }}</div>
+          <div class="label">Currently Holding</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon icon-green">✅</div>
+        <div class="metric-data">
+          <div class="value">{{ returned_count }}</div>
+          <div class="label">Returned</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon icon-red">⚠️</div>
+        <div class="metric-data">
+          <div class="value">{{ overdue_count }}</div>
+          <div class="label">Overdue</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 1rem; display: flex; gap: 0.75rem;">
+      <a href="{% url 'my_books' %}" class="btn btn-primary">View My Active Loans</a>
+      <a href="{% url 'my_history' %}" class="btn btn-outline">View Full History</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Returned Books — LibCentral{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Returned Books</h1>
+    <p class="page-subtitle">All completed loan records</p>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Book Title</th>
+        <th>Member</th>
+        <th>Issued Date</th>
+        <th>Due Date</th>
+        <th>Returned Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+        <tr>
+          <td><a href="{% url 'book_detail' record.book.pk %}"><strong>{{ record.book.title }}</strong></a></td>
+          <td><a href="{% url 'user_detail' record.user.pk %}">{{ record.user.username }}</a></td>
+          <td>{{ record.issued_date|date:"b d, Y" }}</td>
+          <td>{{ record.due_date|date:"b d, Y" }}</td>
+          <td><strong>{{ record.returned_date|date:"b d, Y" }}</strong></td>
+          <td><span class="badge badge-returned">Returned</span></td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No returned books yet.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+  <div class="pagination-wrapper">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo; Prev</a></li>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next &raquo;</a></li>
+      {% endif %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

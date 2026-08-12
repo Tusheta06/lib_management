@@ -1,0 +1,90 @@
+{% extends 'library/base.html' %}
+
+{% block title %}{{ book.title }} — Book Details{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+  <a href="{% url 'book_list' %}" class="btn btn-sm btn-outline">&larr; Back to Catalog</a>
+</div>
+
+<div class="card">
+  <div style="display: grid; grid-template-columns: 240px 1fr; gap: 2rem;" class="book-detail-grid">
+    <!-- Book Cover Column -->
+    <div style="text-align: center;">
+      <div class="book-cover" style="height: 320px; border-radius: var(--radius-md);">
+        {% if book.cover_image_url %}
+          <img src="{{ book.cover_image_url }}" alt="{{ book.title }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="book-cover-placeholder" style="display:none; font-size: 4rem;">📖</div>
+        {% else %}
+          <div class="book-cover-placeholder" style="font-size: 4rem;">📖</div>
+        {% endif %}
+      </div>
+
+      <div style="margin-top: 1.25rem;">
+        {% if book.is_available %}
+          <span class="badge badge-available" style="font-size: 0.9rem; padding: 0.4rem 1rem;">Available ({{ book.available_copies }} / {{ book.total_copies }} copies)</span>
+        {% else %}
+          <span class="badge badge-unavailable" style="font-size: 0.9rem; padding: 0.4rem 1rem;">Currently Out of Stock</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Book Info Column -->
+    <div>
+      <span class="book-category-pill" style="font-size: 0.85rem; padding: 0.3rem 0.75rem;">{{ book.category }}</span>
+      <h1 style="font-size: 2.2rem; margin: 0.5rem 0 0.25rem 0;">{{ book.title }}</h1>
+      <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1.5rem;">by <strong>{{ book.author }}</strong></p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">ISBN</div>
+          <div style="font-weight: 600;">{{ book.isbn|default:"Not specified" }}</div>
+        </div>
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Publisher</div>
+          <div style="font-weight: 600;">{{ book.publisher|default:"Unknown" }}</div>
+        </div>
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Publication Year</div>
+          <div style="font-weight: 600;">{{ book.publication_year|default:"N/A" }}</div>
+        </div>
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Shelf Location</div>
+          <div style="font-weight: 600;">{{ book.shelf_location|default:"General Stack" }}</div>
+        </div>
+      </div>
+
+      {% if book.description %}
+        <div style="margin-bottom: 1.75rem;">
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Book Description</h3>
+          <p style="color: #475569; white-space: pre-line;">{{ book.description }}</p>
+        </div>
+      {% endif %}
+
+      <!-- User Active Loan State -->
+      {% if user_borrow_record %}
+        <div class="alert alert-info" style="margin-bottom: 1.5rem;">
+          <div>
+            <strong>You currently have this book checked out.</strong><br>
+            Due Date: <strong>{{ user_borrow_record.due_date|date:"F d, Y" }}</strong>
+            {% if user_borrow_record.is_overdue %}
+              <span class="badge badge-overdue" style="margin-left: 0.5rem;">Overdue by {{ user_borrow_record.days_overdue }} days</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Admin Actions -->
+      {% if user.is_staff %}
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+          {% if book.is_available %}
+            <a href="{% url 'issue_book' %}?book_id={{ book.pk }}" class="btn btn-accent">Issue This Book to Member</a>
+          {% endif %}
+          <a href="{% url 'book_update' book.pk %}" class="btn btn-secondary">Edit Book Details</a>
+          <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger" data-confirm="Are you sure you want to delete this book?">Delete Book</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'library/base.html' %}
+
+{% block title %}User Management — LibCentral{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Registered Library Members</h1>
+    <p class="page-subtitle">View member details, active loans, and account status</p>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Full Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Active Borrowed</th>
+        <th>Joined Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+        <tr>
+          <td><strong>{{ u.username }}</strong></td>
+          <td>{{ u.get_full_name|default:"--" }}</td>
+          <td>{{ u.email|default:"--" }}</td>
+          <td>
+            {% if u.is_staff %}
+              <span class="role-pill role-admin">Admin</span>
+            {% else %}
+              <span class="role-pill role-member">Member</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge badge-available">Active</span>
+            {% else %}
+              <span class="badge badge-unavailable">Deactivated</span>
+            {% endif %}
+          </td>
+          <td><strong>{{ u.borrowed_count }}</strong> books</td>
+          <td>{{ u.date_joined|date:"b d, Y" }}</td>
+          <td>
+            <div style="display: flex; gap: 0.4rem;">
+              <a href="{% url 'user_detail' u.pk %}" class="btn btn-sm btn-outline">Details</a>
+              {% if not u.is_superuser %}
+                {% if u.is_active %}
+                  <a href="{% url 'user_toggle_status' u.pk %}" class="btn btn-sm btn-danger" data-confirm="Deactivate user {{ u.username }}?">Deactivate</a>
+                {% else %}
+                  <a href="{% url 'user_toggle_status' u.pk %}" class="btn btn-sm btn-primary">Activate</a>
+                {% endif %}
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">No registered users found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+  <div class="pagination-wrapper">
+    <div style="font-size: 0.9rem; color: var(--text-muted);">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </div>
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo; Prev</a></li>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next &raquo;</a></li>
+      {% endif %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

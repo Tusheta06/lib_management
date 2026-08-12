@@ -1,0 +1,80 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Active Loans — LibCentral{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Active Book Loans</h1>
+    <p class="page-subtitle">All currently borrowed books across all members</p>
+  </div>
+  <a href="{% url 'issue_book' %}" class="btn btn-accent">+ Issue New Book</a>
+</div>
+
+<div class="table-responsive">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Book Title</th>
+        <th>Borrowed By</th>
+        <th>Issued Date</th>
+        <th>Due Date</th>
+        <th>Days Remaining</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+        <tr>
+          <td>
+            <a href="{% url 'book_detail' record.book.pk %}"><strong>{{ record.book.title }}</strong></a>
+          </td>
+          <td>
+            <a href="{% url 'user_detail' record.user.pk %}">{{ record.user.username }}</a>
+          </td>
+          <td>{{ record.issued_date|date:"b d, Y" }}</td>
+          <td>{{ record.due_date|date:"b d, Y" }}</td>
+          <td>
+            {% if record.is_overdue %}
+              <span style="color: var(--danger); font-weight: 600;">{{ record.days_overdue }} days overdue</span>
+            {% else %}
+              <span style="color: var(--success);">{{ record.days_remaining }} days left</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if record.is_overdue %}
+              <span class="badge badge-overdue">Overdue</span>
+            {% else %}
+              <span class="badge badge-borrowed">Active</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'return_book' record.pk %}" class="btn btn-sm btn-primary">Return</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No active book loans at the moment.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+  <div class="pagination-wrapper">
+    <div style="font-size: 0.9rem; color: var(--text-muted);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo; Prev</a></li>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next &raquo;</a></li>
+      {% endif %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

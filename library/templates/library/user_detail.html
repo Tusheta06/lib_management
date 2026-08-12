@@ -1,0 +1,130 @@
+{% extends 'library/base.html' %}
+
+{% block title %}User Profile — {{ target_user.username }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+  <a href="{% url 'user_list' %}" class="btn btn-sm btn-outline">&larr; Back to Users List</a>
+</div>
+
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+    <div>
+      <h1 style="font-size: 1.8rem;">Member Profile: {{ target_user.username }}</h1>
+      <p style="color: var(--text-muted);">Joined on {{ target_user.date_joined|date:"F d, Y" }}</p>
+    </div>
+    <div>
+      {% if target_user.is_staff %}
+        <span class="role-pill role-admin" style="font-size: 0.85rem; padding: 0.3rem 0.8rem;">Administrator</span>
+      {% else %}
+        <span class="role-pill role-member" style="font-size: 0.85rem; padding: 0.3rem 0.8rem;">Library Member</span>
+      {% endif %}
+      
+      {% if target_user.is_active %}
+        <span class="badge badge-available" style="margin-left: 0.5rem;">Active</span>
+      {% else %}
+        <span class="badge badge-unavailable" style="margin-left: 0.5rem;">Deactivated</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 2rem;">
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-muted);">Full Name</div>
+      <div style="font-weight: 600;">{{ target_user.get_full_name|default:"Not specified" }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-muted);">Email</div>
+      <div style="font-weight: 600;">{{ target_user.email|default:"Not specified" }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-muted);">Student ID</div>
+      <div style="font-weight: 600;">{{ profile.student_id|default:"N/A" }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-muted);">Department</div>
+      <div style="font-weight: 600;">{{ profile.department|default:"N/A" }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-muted);">Phone</div>
+      <div style="font-weight: 600;">{{ profile.phone|default:"N/A" }}</div>
+    </div>
+  </div>
+
+  <h3>Currently Borrowed Books ({{ active_borrows.count }})</h3>
+  <div class="table-responsive" style="margin-top: 0.75rem; margin-bottom: 2rem;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Book Title</th>
+          <th>Issued Date</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in active_borrows %}
+          <tr>
+            <td><strong>{{ record.book.title }}</strong></td>
+            <td>{{ record.issued_date|date:"b d, Y" }}</td>
+            <td>{{ record.due_date|date:"b d, Y" }}</td>
+            <td>
+              {% if record.is_overdue %}
+                <span class="badge badge-overdue">Overdue ({{ record.days_overdue }} days)</span>
+              {% else %}
+                <span class="badge badge-borrowed">Active</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{% url 'return_book' record.pk %}" class="btn btn-sm btn-primary">Process Return</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.25rem;">No active book loans.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Transaction History</h3>
+  <div class="table-responsive" style="margin-top: 0.75rem;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Book Title</th>
+          <th>Issued Date</th>
+          <th>Due Date</th>
+          <th>Returned Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in history %}
+          <tr>
+            <td>{{ record.book.title }}</td>
+            <td>{{ record.issued_date|date:"b d, Y" }}</td>
+            <td>{{ record.due_date|date:"b d, Y" }}</td>
+            <td>{{ record.returned_date|date:"b d, Y"|default:"--" }}</td>
+            <td>
+              {% if record.status == 'RETURNED' %}
+                <span class="badge badge-returned">Returned</span>
+              {% elif record.is_overdue %}
+                <span class="badge badge-overdue">Overdue</span>
+              {% else %}
+                <span class="badge badge-borrowed">Borrowed</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.25rem;">No past transactions.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

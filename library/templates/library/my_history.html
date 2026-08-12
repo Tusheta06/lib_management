@@ -1,0 +1,65 @@
+{% extends 'library/base.html' %}
+
+{% block title %}My Borrowing History — LibCentral{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">My Borrowing History</h1>
+</div>
+
+<div class="table-responsive">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Book Title</th>
+        <th>Issued Date</th>
+        <th>Due Date</th>
+        <th>Returned Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+        <tr>
+          <td>
+            <a href="{% url 'book_detail' record.book.pk %}"><strong>{{ record.book.title }}</strong></a><br>
+            <small style="color: var(--text-muted);">by {{ record.book.author }}</small>
+          </td>
+          <td>{{ record.issued_date|date:"b d, Y" }}</td>
+          <td>{{ record.due_date|date:"b d, Y" }}</td>
+          <td>{{ record.returned_date|date:"b d, Y"|default:"—" }}</td>
+          <td>
+            {% if record.status == 'RETURNED' %}
+              <span class="badge badge-returned">Returned</span>
+            {% elif record.is_overdue %}
+              <span class="badge badge-overdue">Overdue</span>
+            {% else %}
+              <span class="badge badge-borrowed">Active</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📖</div>
+            No borrowing history found. <a href="{% url 'book_list' %}">Start browsing the catalog!</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+  <div class="pagination-wrapper">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo; Prev</a></li>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next &raquo;</a></li>
+      {% endif %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

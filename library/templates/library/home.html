@@ -1,0 +1,92 @@
+{% extends 'library/base.html' %}
+
+{% block title %}LibCentral — Smart Library System{% endblock %}
+
+{% block content %}
+<div class="hero-banner">
+  <div class="hero-content">
+    <h1>Welcome to LibCentral</h1>
+    <p>Discover, borrow, and manage thousands of physical and digital books with ease. Track your return dates, view catalog availability, and enjoy seamless reading.</p>
+    <div class="hero-actions">
+      <a href="{% url 'book_list' %}" class="btn btn-accent">Explore Book Catalog</a>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'login' %}" class="btn btn-outline" style="color: #fff; border-color: rgba(255,255,255,0.3);">Sign In</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Library Stats Bar -->
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="metric-icon icon-purple">📚</div>
+    <div class="metric-data">
+      <div class="value">{{ total_books }}</div>
+      <div class="label">Total Titles</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon icon-green">✅</div>
+    <div class="metric-data">
+      <div class="value">{{ available_copies }}</div>
+      <div class="label">Available Copies</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon icon-blue">📖</div>
+    <div class="metric-data">
+      <div class="value">{{ issued_books }}</div>
+      <div class="label">Currently Borrowed</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon icon-cyan">👥</div>
+    <div class="metric-data">
+      <div class="value">{{ total_members }}</div>
+      <div class="label">Registered Members</div>
+    </div>
+  </div>
+</div>
+
+<!-- Catalog Highlights -->
+<div class="card">
+  <div class="card-title">
+    <h2>Featured Books</h2>
+    <a href="{% url 'book_list' %}" class="btn btn-sm btn-outline">View All Books &rarr;</a>
+  </div>
+
+  <div class="book-grid">
+    {% for book in featured_books %}
+      <div class="book-card">
+        <div class="book-cover">
+          {% if book.cover_image_url %}
+            <img src="{{ book.cover_image_url }}" alt="{{ book.title }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="book-cover-placeholder" style="display:none;">📖</div>
+          {% else %}
+            <div class="book-cover-placeholder">📖</div>
+          {% endif %}
+        </div>
+        <div class="book-card-body">
+          <span class="book-category-pill">{{ book.category }}</span>
+          <h3 class="book-title">{{ book.title }}</h3>
+          <p class="book-author">by {{ book.author }}</p>
+
+          <div class="book-meta-footer">
+            {% if book.is_available %}
+              <span class="badge badge-available">Available ({{ book.available_copies }})</span>
+            {% else %}
+              <span class="badge badge-unavailable">Out of Stock</span>
+            {% endif %}
+            <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-outline">Details</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 2rem;">No books available yet in the library catalog.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Return Book — LibCentral{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width: 500px;">
+    <h2>Confirm Book Return</h2>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Review loan record and confirm book return.</p>
+
+    <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; text-align: left;">
+      <div style="margin-bottom: 0.75rem;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Book Title</span>
+        <div style="font-weight: 600; font-size: 1.1rem; color: var(--text-dark);">{{ record.book.title }}</div>
+      </div>
+
+      <div style="margin-bottom: 0.75rem;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Borrower</span>
+        <div style="font-weight: 600; color: var(--text-dark);">{{ record.user.get_full_name|default:record.user.username }} ({{ record.user.username }})</div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Issued Date:</span><br>
+          <strong>{{ record.issued_date|date:"b d, Y" }}</strong>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Due Date:</span><br>
+          <strong>{{ record.due_date|date:"b d, Y" }}</strong>
+        </div>
+      </div>
+
+      {% if record.is_overdue %}
+        <div style="margin-top: 1rem;" class="alert alert-error">
+          ⚠️ This record is overdue by <strong>{{ record.days_overdue }} days</strong>.
+        </div>
+      {% endif %}
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div style="display: flex; gap: 1rem;">
+        <button type="submit" class="btn btn-primary" style="flex: 1;">Confirm Return</button>
+        <a href="{% url 'borrowed_books' %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
